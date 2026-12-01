@@ -15,6 +15,11 @@ let placing = false
 
 for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = icon(element.dataset.icon)
 initializeCaptures(captureId)
+$('office-link').hidden = !import.meta.env.VITE_PUBLIC_DEMO
+if (!captureId) {
+  const activeLink = import.meta.env.VITE_PUBLIC_DEMO && !new URLSearchParams(location.search).has('studio') ? 'office-link' : 'sample-link'
+  $(activeLink).setAttribute('aria-current', 'page')
+}
 
 async function api(path, options = {}) {
   if (isLocalCapture(captureId)) return localSpatialAPI(captureId, path, options)
