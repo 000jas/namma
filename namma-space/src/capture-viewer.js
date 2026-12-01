@@ -1,11 +1,11 @@
 import * as T from 'three'
-import { DropInViewer, RenderMode, SceneRevealMode, Viewer } from '@mkkellogg/gaussian-splats-3d'
+import { DropInViewer, RenderMode, SceneRevealMode, SceneFormat, Viewer } from '@mkkellogg/gaussian-splats-3d'
 
 const options = { sharedMemoryForWorkers: false, gpuAcceleratedSort: false, sceneRevealMode: SceneRevealMode.Instant }
-const modelOptions = { showLoadingUI: false, splatAlphaRemovalThreshold: 5 }
+const modelOptions = { showLoadingUI: false, splatAlphaRemovalThreshold: 5, format: SceneFormat.Splat }
 
 export async function openCapturePreview(host, base) {
-  const poseResponse = await fetch(base + '/cameras.json')
+  const poseResponse = await fetch(base.cameras ?? base + '/cameras.json')
   if (!poseResponse.ok) throw new Error('Could not load the capture camera poses.')
   const { initial, cameras } = await poseResponse.json()
   const pose = cameras[initial] ?? cameras[0]
@@ -15,7 +15,7 @@ export async function openCapturePreview(host, base) {
     initialCameraPosition: pose.pos, initialCameraLookAt: target, renderMode: RenderMode.OnChange,
   })
   try {
-    await viewer.addSplatScene(base + '/scene.splat', modelOptions)
+    await viewer.addSplatScene(base.scene ?? base + '/scene.splat', modelOptions)
     viewer.start()
   } catch (error) {
     await viewer.dispose()
@@ -30,7 +30,7 @@ export async function loadCalibratedCapture(scene, space, base, renderer, camera
   // A DropInViewer needs a render callback to initialize its camera and renderer.
   renderer.render(scene, camera)
   try {
-    await model.addSplatScene(base + '/scene.splat', {
+    await model.addSplatScene(base.scene ?? base + '/scene.splat', {
       ...modelOptions, position, rotation: quaternion, scale: [scale, scale, scale],
     })
   } catch (error) {

@@ -196,8 +196,8 @@ dialog::backdrop { background: #123a3566 }
 }
 
 .capture-dialog { width: min(610px, calc(100% - 28px)); max-height: min(88dvh, 820px); }
-#capture-form, #calibrate-form { display: grid; gap: 9px; }
-#capture-form label, #calibrate-form label { font-size: 14px; font-weight: 680; }
+#capture-form, #capture-import, #calibrate-form { display: grid; gap: 9px; }
+#capture-form label, #capture-import label, #calibrate-form label { font-size: 14px; font-weight: 680; }
 .capture-drop { display: grid; justify-items: center; gap: 9px; padding: 18px 10px; border: 1px dashed #84a69a; border-radius: 10px; background: #f3f9f5; text-align: center; }
 .capture-drop.over { background: #d9efe3; border-color: var(--accent); }
 .capture-drop.locked { opacity: .6; }
@@ -219,3 +219,7 @@ dialog::backdrop { background: #123a3566 }
 .capture-dialog summary { cursor: pointer; font-weight: 680; }
 .capture-dialog pre { overflow: auto; padding: 10px; background: #eef4ef; border-radius: 8px; }
 #sample-link, #capture-jobs a { color: var(--text); text-decoration: none; }
+
+#colab-workflow { line-height: 1.5; font-size: 14px; }
+#colab-workflow ol { padding-left: 22px; }
+#colab-workflow li { margin-block: 6px; }

@@ -63,6 +63,20 @@
   <dialog id="capture-dialog" class="capture-dialog">
     <div class="dialog-top"><div><h2>Space captures</h2><p>Build a 3D model from overlapping photos or a walkthrough video.</p></div><button type="button" class="icon-btn" data-close="capture-dialog" aria-label="Close" data-icon="close"></button></div>
     <p id="capture-availability" class="list-message" hidden></p>
+    <section id="colab-workflow">
+      <p>Train in your Google Colab GPU session, then import the downloaded model here.</p>
+      <ol><li>Open the notebook, select a GPU under Runtime → Change runtime type, and run the cells.</li><li>Upload overlapping JPG/PNG photos or MP4/MOV videos when prompted. Keep the notebook open during training.</li><li>Download scene.splat and cameras.json, then select both below.</li></ol>
+      <p><a class="secondary" href="https://colab.research.google.com/github/000jas/namma/blob/main/namma-space/reconstruction/train-in-colab.ipynb" target="_blank" rel="noopener">Open training notebook</a></p>
+      <form id="capture-import">
+        <label for="import-name">Space name</label><input id="import-name" required maxlength="70" placeholder="e.g. My office">
+        <label for="import-scene">Trained model · scene.splat, up to 160 MB</label><input id="import-scene" type="file" accept=".splat" required>
+        <label for="import-cameras">Camera coordinates · cameras.json</label><input id="import-cameras" type="file" accept=".json" required>
+        <label for="import-plan">Floor plan · optional JPG or PNG</label><input id="import-plan" type="file" accept=".jpg,.jpeg,.png">
+        <p>Models and locations are saved in this browser. Keep your downloads as a backup. Import a measured navigation layout after opening the model to enable POIs and routes.</p>
+        <button id="import-submit" class="primary" type="submit">Import and open model</button>
+        <p id="import-status" role="status" hidden></p>
+      </form>
+    </section>
     <form id="capture-form" hidden>
       <label for="capture-name">Space name</label>
       <input id="capture-name" maxlength="70" required placeholder="e.g. Design studio">

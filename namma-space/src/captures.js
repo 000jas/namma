@@ -1,3 +1,4 @@
+import { isLocalCapture, localCaptureAPI, localJobs, localAssets, importCapture } from './local-captures.js'
 const $ = id => document.getElementById(id)
 const base = '/api/captures'
 const mb = 1024 ** 2
@@ -8,6 +9,8 @@ const urlFor = id => '/?' + new URLSearchParams({ capture: id })
 const text = (tag, value) => Object.assign(document.createElement(tag), { textContent: value })
 
 export async function captureAPI(path = '', options) {
+  const [, id, action] = path.split('/')
+  if (isLocalCapture(id)) return localCaptureAPI(id, action, options)
   const response = await fetch(base + path, options)
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) throw new Error(data?.error || 'Capture storage is unavailable on this server.')
@@ -161,9 +164,8 @@ export function initializeCaptures(captureId) {
     try {
       const { enabled, jobs } = await captureAPI()
       form.hidden = !enabled
-      $('capture-availability').hidden = enabled
-      $('capture-availability').textContent = 'Reconstruction is unavailable on this server.'
-      renderJobs(jobs)
+      $('capture-availability').hidden = true
+      renderJobs([...jobs, ...await localJobs()].sort((a, b) => b.created.localeCompare(a.created)))
       const current = jobs.find(job => job.id === autoOpen)
       if (current) {
         progress.hidden = false
@@ -173,8 +175,9 @@ export function initializeCaptures(captureId) {
       }
     } catch (error) {
       $('capture-availability').hidden = false
-      $('capture-availability').textContent = error.message
+      $('capture-availability').textContent = 'Server captures are unavailable. You can still train in Colab and import a model below.'
       form.hidden = true
+      try { renderJobs(await localJobs()) } catch (storageError) { showError(storageError.message) }
     } finally {
       refreshing = false
       if (dialog.open || autoOpen) timer = setTimeout(refresh, 3000)
@@ -235,10 +238,32 @@ export function initializeCaptures(captureId) {
     finally { sending = false; controls() }
   })
 
+  $('capture-import').addEventListener('submit', async event => {
+    event.preventDefault()
+    const button = $('import-submit')
+    const status = $('import-status')
+    button.disabled = true
+    status.hidden = false
+    status.textContent = 'Validating and saving model…'
+    showError()
+    try {
+      const id = await importCapture($('import-name').value, $('import-scene').files[0], $('import-cameras').files[0], $('import-plan').files[0])
+      location.assign(urlFor(id))
+    } catch (error) {
+      status.textContent = 'Import failed.'
+      showError(error.message)
+      button.disabled = false
+    }
+  })
+
   if (!captureId) return
   $('sample-link').hidden = false
   $('capture-cameras').href = `${base}/${captureId}/cameras.json`
   $('capture-floor-plan').href = `${base}/${captureId}/floor-plan`
+  if (isLocalCapture(captureId)) localAssets(captureId).then(assets => {
+    $('capture-cameras').href = assets.cameras
+    if (assets.plan) $('capture-floor-plan').href = assets.plan
+  }).catch(error => showError(error.message))
   $('calibrate-form').addEventListener('submit', async event => {
     event.preventDefault()
     const input = $('capture-layout').files[0]

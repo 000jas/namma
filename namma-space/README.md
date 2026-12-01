@@ -74,3 +74,9 @@ Set the Vercel project root to `namma-space`. The default public scene uses the 
 - `NAMMA_SOURCE_COMMIT` as a full pushed Git commit containing the worker, or use the Vercel Git commit environment on a Git-connected deployment. Set `NAMMA_RECONSTRUCTION=1` to enable submission.
 
 Use a dedicated private bucket for this service. Anonymous uploads use size-bound signed policies and the trainer reads the verified object generations. The global quota admits one distinct submission per UTC day. Each execution requests a runtime on demand with a one-hour execution timeout. Google Cloud provisioning, storage, networking, and GPU pricing apply separately. The worker exports a splat and camera poses. Import an aligned metric layout before using a custom capture for navigation.
+
+### Regular Google Colab
+
+Open **Captures → Open training notebook** and select a GPU runtime in Colab. Run the notebook cells and upload your JPG/PNG photos or MP4/MOV videos when prompted. The notebook performs frame extraction, COLMAP reconstruction, and Gaussian Splatting training and downloads `scene.splat` and `cameras.json`. Import those two files in Captures, optionally with a floor plan reference. Training runs in the interactive Colab session and depends on GPU availability.
+
+Imported models, layouts, and POIs are stored in IndexedDB on the current browser and origin. They survive refreshes, but clearing site data removes them. Keep the model downloads as backups. Import a measured layout through **Import navigation layout** to enable POI placement, search, and obstacle-aware routing. The existing metric transform and collision layout format applies. Cloud captures and browser imports can coexist. Browser imports require no Google Cloud credentials.

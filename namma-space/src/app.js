@@ -1,9 +1,10 @@
 import './style.css'
 import { captureAPI, initializeCaptures } from './captures.js'
+import { isLocalCapture, localAssets, localSpatialAPI } from './local-captures.js'
 import { icon } from './icons.js'
 
 const captureId = new URLSearchParams(location.search).get('capture')
-const captureBase = captureId ? '/api/captures/' + encodeURIComponent(captureId) : undefined
+let captureBase = captureId ? '/api/captures/' + encodeURIComponent(captureId) : undefined
 const $ = id => document.getElementById(id)
 const state = { space: null, categories: {}, pois: [], results: [], selected: null, viewer: null, route: null, mode: 'walk' }
 let searchTimer
@@ -16,6 +17,7 @@ for (const element of document.querySelectorAll('[data-icon]')) element.innerHTM
 initializeCaptures(captureId)
 
 async function api(path, options = {}) {
+  if (isLocalCapture(captureId)) return localSpatialAPI(captureId, path, options)
   const url = new URL(`/api/${path}`, location.origin)
   if (captureId) url.searchParams.set('capture', captureId)
   const response = await fetch(url, {
@@ -390,6 +392,7 @@ async function initialize() {
       return
     }
     if (captureId) {
+      if (isLocalCapture(captureId)) captureBase = await localAssets(captureId)
       const { job } = await captureAPI('/' + encodeURIComponent(captureId))
       $('space-heading').textContent = job.name
       if (job.status !== 'completed') throw new Error('This capture is not ready. Check its status in Captures.')
