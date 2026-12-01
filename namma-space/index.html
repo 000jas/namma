@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the Namma Studio digital twin, save locations, and find walkable indoor routes.">
+  <meta name="theme-color" content="#f4f6f3">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <title>Namma Space — Indoor Digital Twin</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" data-icon="cube"></span><strong>Namma<span> Space</span></strong></div>
+    <div class="header-right"><a id="sample-link" class="secondary" href="/" hidden>Sample studio</a><button id="captures-open" class="secondary" type="button">Captures</button><button class="icon-btn help-btn" id="help" aria-label="Controls and help" title="Controls and help" data-icon="help"></button></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><h1 id="space-heading">Namma Studio</h1><p><span id="floor-summary">Ground floor</span><span aria-hidden="true"> · </span>Indoor model</p></div>
+      <button class="primary add-button" id="add" disabled><span data-icon="plus"></span> Add location</button>
+    </section>
+    <div class="workspace">
+      <aside class="sidebar panel" aria-label="Spatial tools">
+        <nav class="tabs" aria-label="Spatial tools">
+          <button id="explore-tab" aria-pressed="true"><span data-icon="compass"></span>Explore</button>
+          <button id="route-tab" aria-pressed="false"><span data-icon="route"></span>Navigate</button>
+        </nav>
+        <section id="explore-panel" class="sidebar-body">
+          <label class="search-label" for="search">Find a location</label>
+          <div class="search-wrap"><span data-icon="search"></span><input id="search" type="search" maxlength="120" placeholder="Try “somewhere for coffee”" autocomplete="off"></div>
+          <div class="filter-line"><label for="category">Category</label><select id="category" aria-label="Filter by category"><option value="">All categories</option></select></div>
+          <section id="detail" class="detail" aria-label="Selected location" hidden></section>
+          <div class="list-title"><h2 id="results-heading">Points of interest</h2><span id="count" class="count"></span></div>
+          <div id="results" class="results" aria-live="polite"><p class="list-message">Loading locations…</p></div>
+        </section>
+        <section id="route-panel" class="sidebar-body" hidden>
+          <h2 class="side-heading">Plan a route</h2>
+          <form id="route-form">
+            <div class="endpoint"><span class="endpoint-dot"></span><label for="start">Starting point</label><select id="start" required></select></div>
+            <div class="endpoint destination"><span class="endpoint-dot"></span><label for="end">Destination</label><select id="end" required></select></div>
+            <div class="route-actions"><button class="primary route-submit" type="submit" id="calculate" disabled><span data-icon="route"></span> Find route</button><button class="secondary" type="button" id="clear-route" hidden>Clear</button></div>
+          </form>
+          <div id="directions" aria-live="polite"></div>
+        </section>
+      </aside>
+      <section class="viewer panel" aria-label="Interactive 3D viewer">
+        <header class="viewer-bar"><div class="viewer-name"><span data-icon="box"></span><span>3D viewport</span></div>
+          <div class="view-tabs" aria-label="Camera mode"><button id="orbit" aria-pressed="false"><span data-icon="layers"></span> Overview</button><button id="walk" aria-pressed="true"><span data-icon="walk"></span> First person</button></div>
+        </header>
+        <div id="stage" class="stage">
+          <div id="viewport"></div>
+          <div id="markers" class="markers"></div>
+          <button id="minimap" class="minimap" title="Open floor overview" aria-label="Open floor overview" hidden><canvas id="floor-map" width="184" height="122" aria-hidden="true"></canvas><span>Floor map</span></button>
+          <div class="camera-dock"><button id="face-north" class="north" aria-label="Face north" title="Face north"><span id="north-needle" data-icon="north"></span>N</button><div class="camera-controls"><button class="icon-btn" id="zoom-in" aria-label="Zoom in" title="Zoom in" data-icon="plus"></button><button class="icon-btn" id="zoom-out" aria-label="Zoom out" title="Zoom out" data-icon="minus"></button><button class="icon-btn" id="reset" aria-label="Reset camera" title="Reset camera" data-icon="target"></button></div></div>
+          <div id="movement" class="movement" hidden><button data-move="KeyW" aria-label="Move forward" data-icon="up"></button><div><button data-move="KeyA" aria-label="Move left" data-icon="left"></button><button data-move="KeyS" aria-label="Move backward" data-icon="down"></button><button data-move="KeyD" aria-label="Move right" data-icon="right"></button></div></div>
+          <div id="map-message" class="map-message" role="status">Loading indoor model…</div>
+          <div id="placement" class="placement" hidden><span data-icon="pin"></span><span>Click open floor to place your marker.</span><button id="enter-coordinates">Enter coordinates</button><button id="cancel-placement">Cancel</button></div>
+        </div>
+        <footer class="viewer-footer"><span id="camera-hints"><span data-icon="mouse"></span> Drag to look · Click floor to move</span><span id="route-legend" hidden><span class="legend-dot"></span> Start <span class="legend-dot end-dot"></span> Destination</span></footer>
+      </section>
+    </div>
+  </main>
+  <dialog id="capture-dialog" class="capture-dialog">
+    <div class="dialog-top"><div><h2>Space captures</h2><p>Build a 3D model from overlapping photos or a walkthrough video.</p></div><button type="button" class="icon-btn" data-close="capture-dialog" aria-label="Close" data-icon="close"></button></div>
+    <p id="capture-availability" class="list-message" hidden></p>
+    <form id="capture-form" hidden>
+      <label for="capture-name">Space name</label>
+      <input id="capture-name" maxlength="70" required placeholder="e.g. Design studio">
+      <div id="capture-drop" class="capture-drop">
+        <strong>Drop photos and videos here</strong>
+        <label for="capture-media" class="secondary file-label">Browse files</label>
+        <input id="capture-media" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,.mp4,.mov" multiple>
+        <small>JPG, PNG, MP4 or MOV · at least 8 overlapping photos or a video</small>
+      </div>
+      <label for="capture-plan">Floor plan <span class="optional">Optional JPG or PNG reference</span></label>
+      <input id="capture-plan" type="file" accept=".jpg,.jpeg,.png">
+      <ul id="capture-files" class="capture-files"></ul>
+      <progress id="capture-progress" max="100" value="0" aria-label="Upload progress" hidden></progress>
+      <p id="capture-stage" role="status" hidden></p>
+      <div class="capture-actions"><button id="capture-submit" class="primary" type="submit">Upload and reconstruct</button><button id="capture-discard" class="secondary" type="button" hidden>Discard upload</button></div>
+    </form>
+    <p id="capture-error" class="error" role="alert" hidden></p>
+    <section class="capture-history"><h3>Your captures</h3><ul id="capture-jobs" aria-label="Saved captures"></ul></section>
+  </dialog>
+  <dialog id="calibrate-dialog" class="capture-dialog">
+    <div class="dialog-top"><div><h2>Enable POIs and routes</h2><p>Import a navigation layout measured and aligned to this capture.</p></div><button type="button" class="icon-btn" data-close="calibrate-dialog" aria-label="Close" data-icon="close"></button></div>
+    <div class="capture-actions"><a id="capture-cameras" target="_blank" rel="noopener">Camera coordinates</a><a id="capture-floor-plan" target="_blank" rel="noopener" hidden>Floor plan reference</a></div>
+    <details><summary>Navigation layout format</summary><p>Coordinates are in meters on a Y-up floor at Y = 0. Map original scan coordinates with a uniform scale, an XYZW quaternion, and translation. Enter measured bounds, wall and furniture footprints, and an entrance on clear floor. Gaps between walls represent doorways.</p>
+    <pre>{
+  "bounds": {"minX": 0, "maxX": 6, "minZ": 0, "maxZ": 4},
+  "entrance": {"x": 1, "z": 1},
+  "walls": [{"x": 3, "z": 2, "w": 0.2, "d": 2}],
+  "furniture": [],
+  "rooms": [],
+  "transform": {
+    "position": [0, 0, 0],
+    "quaternion": [0, 0, 0, 1],
+    "scale": 1
+  }
+}</pre><p>Replace all example measurements and the transform with values calibrated to your capture. Optional rooms use the same rectangle fields as bounds, plus an ID and name.</p></details>
+    <form id="calibrate-form"><label for="capture-layout">Navigation layout JSON</label><input id="capture-layout" type="file" accept=".json,application/json" required><p id="calibrate-error" class="error" role="alert" hidden></p><button class="primary" type="submit">Apply navigation layout</button></form>
+  </dialog>
+  <dialog id="add-dialog">
+    <form id="poi-form">
+      <div class="dialog-top"><div><h2>Add location</h2><p>Save a point of interest in the studio.</p></div><button type="button" class="icon-btn" data-close="add-dialog" aria-label="Close" data-icon="close"></button></div>
+      <label for="poi-name">Name</label><input id="poi-name" name="name" maxlength="70" required autocomplete="off" placeholder="e.g. Design desk">
+      <label for="poi-category">Category</label><select id="poi-category" name="category" required></select>
+      <label for="poi-description">Description <span class="optional">Optional</span></label><textarea id="poi-description" name="description" rows="3" maxlength="350" placeholder="What’s at this location?"></textarea>
+      <fieldset class="coordinates"><legend id="poi-position">Position in meters</legend><label for="poi-x">X coordinate<input id="poi-x" name="x" type="number" step="0.01" required></label><label for="poi-z">Z coordinate<input id="poi-z" name="z" type="number" step="0.01" required></label></fieldset>
+      <p id="poi-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close="add-dialog">Cancel</button><button class="primary" id="save" type="submit">Save location</button></div>
+    </form>
+  </dialog>
+  <dialog id="help-dialog">
+    <div class="dialog-top"><div><h2>Explore the studio</h2><p>Use either camera mode to inspect the floor.</p></div><button class="icon-btn" data-close="help-dialog" aria-label="Close" data-icon="close"></button></div>
+    <dl class="help-list"><dt>First person</dt><dd>Drag to look, scroll to zoom, and click open floor where the ring appears to move there. You can also walk with WASD, arrow keys, or the on-screen controls.</dd><dt>Overview</dt><dd>Open the floor map to see the whole studio. Drag to orbit, right-drag to pan, and scroll to zoom.</dd><dt>Locations and routes</dt><dd>Select a marker or search result to inspect it. Use Navigate to pick endpoints. To save a location, select Add location and click open floor.</dd></dl>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
