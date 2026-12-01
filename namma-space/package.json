@@ -9,10 +9,13 @@
   "scripts": {
     "build": "vite build && node build-worker.mjs",
     "start": "node --env-file-if-exists=.env server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:vercel": "VITE_PUBLIC_DEMO=1 vite build && node hosting/copy-demo.mjs"
   },
   "dependencies": {
+    "@google-cloud/storage": "9.0.0",
     "@mkkellogg/gaussian-splats-3d": "0.4.7",
+    "google-auth-library": "11.3.4",
     "three": "0.185.1"
   },
   "devDependencies": {

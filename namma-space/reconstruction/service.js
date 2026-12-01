@@ -32,7 +32,7 @@ async function jsonBody(request, limit) {
   catch { throw reject(400, 'Invalid JSON.') }
 }
 
-function uploadFiles(input) {
+export function uploadFiles(input) {
   if (!Array.isArray(input) || !input.length || input.length > 121) throw reject(400, 'Select up to 120 media files and one optional floor plan.')
   let total = 0
   let plans = 0
@@ -57,7 +57,7 @@ function uploadFiles(input) {
   return files
 }
 
-function signature(ext, buffer) {
+export function signature(ext, buffer) {
   if (ext === 'png') return buffer.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))
   if (ext === 'jpg' || ext === 'jpeg') return buffer.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex'))
   return buffer.subarray(4, 8).toString('ascii') === 'ftyp'

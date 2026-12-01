@@ -373,6 +373,22 @@ async function initialize() {
   mapMessage('Loading indoor model…')
   resultMessage('Loading locations…')
   try {
+    if (import.meta.env.VITE_PUBLIC_DEMO && !captureId && !new URLSearchParams(location.search).has('studio')) {
+      await api('space')
+      $('space-heading').textContent = 'Office capture'
+      $('floor-summary').textContent = 'RoomSplat'
+      $('add').hidden = true
+      for (const selector of ['.tabs', '.search-label', '.search-wrap', '.filter-line', '.list-title', '.view-tabs', '.camera-dock']) document.querySelector(selector).hidden = true
+      resultMessage('Explore the office scan, or open the studio floor plan for walking directions.')
+      const studio = text('a', 'Open navigable studio', 'secondary')
+      studio.href = '/?studio=1'
+      $('results').append(studio)
+      $('camera-hints').textContent = 'Drag to orbit · Right-drag to pan · Scroll to zoom'
+      const { openCapturePreview } = await import('./capture-viewer.js')
+      await openCapturePreview($('viewport'), '/demo')
+      mapMessage('')
+      return
+    }
     if (captureId) {
       const { job } = await captureAPI('/' + encodeURIComponent(captureId))
       $('space-heading').textContent = job.name

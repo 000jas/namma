@@ -64,3 +64,13 @@ Keep `NAMMA_CAPTURE_PATH` on a private persistent volume along with the SQLite d
 ### Connect POIs and navigation to a capture
 
 A Gaussian splat describes appearance in arbitrary reconstruction coordinates. Supply a measured collision layout and metric transform through **Import navigation layout** to enable the existing POI search and obstacle-aware routing for the capture. The optional floor plan image and exported camera coordinates are available for reference. The dialog shows the JSON format. The transform maps each source point to metric world coordinates by uniform scale, then an XYZW quaternion rotation, then translation. The calibrated floor is Y-up at Y = 0. The bounds represent the floor rectangle, and walls and furniture are axis-aligned footprints in that coordinate system. Use the actual openings, room names, and measured obstacle dimensions. Each capture has its own locations and routes.
+
+### Vercel and low-volume Colab Enterprise jobs
+
+Set the Vercel project root to `namma-space`. The default public scene uses the office capture already distributed with RoomSplat. The studio link opens the authored navigable floor. For private cloud jobs, configure a private Google Cloud Storage bucket with CORS for the production origin (GET, HEAD and POST), a service identity with signed object access, Vertex AI notebook execution permissions, and permission to act as the execution identity. Configure the following server-side Vercel variables:
+
+- `NAMMA_GCS_BUCKET` and `GOOGLE_SERVICE_ACCOUNT_JSON` for private storage and signed upload policies.
+- `COLAB_RUNTIME_TEMPLATE` as the full GPU template resource name and `COLAB_SERVICE_ACCOUNT` as its execution identity. Provide internet access for cloning the repository. Provision the runtime with FFmpeg, CUDA PyTorch, CUDA pycolmap, the Python dependencies from RoomSplat, and the Graphdeco trainer and compiled extensions. Set `ROOMSPLAT_GS_DIR` in the runtime.
+- `NAMMA_SOURCE_COMMIT` as a full pushed Git commit containing the worker, or use the Vercel Git commit environment on a Git-connected deployment. Set `NAMMA_RECONSTRUCTION=1` to enable submission.
+
+Use a dedicated private bucket for this service. Anonymous uploads use size-bound signed policies and the trainer reads the verified object generations. The global quota admits one distinct submission per UTC day. Each execution requests a runtime on demand with a one-hour execution timeout. Google Cloud provisioning, storage, networking, and GPU pricing apply separately. The worker exports a splat and camera poses. Import an aligned metric layout before using a custom capture for navigation.

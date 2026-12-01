@@ -14,19 +14,24 @@ export async function captureAPI(path = '', options) {
   return data
 }
 
-function upload(url, file, progress) {
+function upload(url, file, progress, policy) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', url)
+    xhr.open(policy ? 'POST' : 'PUT', policy?.url ?? url)
     xhr.timeout = 20 * 60 * 1000
-    xhr.upload.onprogress = event => progress(event.loaded)
+    xhr.upload.onprogress = event => progress(event.lengthComputable ? Math.round(file.size * event.loaded / event.total) : Math.min(file.size, event.loaded))
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) resolve()
       else reject(new Error(xhr.response?.error || 'The file upload failed.'))
     }
     xhr.onerror = xhr.ontimeout = () => reject(new Error('The upload connection was interrupted. Try uploading again.'))
     xhr.responseType = 'json'
-    xhr.send(file)
+    if (policy) {
+      const form = new FormData()
+      for (const [field, value] of Object.entries(policy.fields)) form.append(field, value)
+      form.append('file', file)
+      xhr.send(form)
+    } else xhr.send(file)
   })
 }
 
@@ -207,11 +212,13 @@ export function initializeCaptures(captureId) {
           name: $('capture-name').value,
           files: files.map(({ file, plan }) => ({ name: file.name, size: file.size, plan })),
         }))
-        draft = { id: info.id, next: 0, sent: 0 }
+        draft = { id: info.id, direct: info.direct, next: 0, sent: 0 }
       }
       while (draft.next < files.length) {
         const file = files[draft.next].file
-        await upload(`${base}/${draft.id}/files/${draft.next}`, file, loaded => update(draft.sent + loaded))
+        const path = `/${draft.id}/files/${draft.next}`
+        const policy = draft.direct ? await captureAPI(path, { method: 'POST' }) : undefined
+        await upload(base + path, file, loaded => update(draft.sent + loaded), policy)
         draft.sent += file.size
         draft.next++
         update(draft.sent)
